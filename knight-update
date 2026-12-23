@@ -1,0 +1,41 @@
+#!/bin/sh
+echo "=== KnightOS - Mise à jour COMPLÈTE ==="
+echo ""
+echo "Version installée : $(cat /usr/share/knightos/VERSION 2>/dev/null || echo 2.4)"
+echo ""
+echo "[1/5] Alpine - base + noyau + pilotes..."
+sudo apk update
+sudo apk upgrade
+sudo apk fix
+sudo apk cache clean
+echo ""
+echo "[2/5] Nouvelle version KnightOS..."
+sudo mkdir -p /usr/share/knightos
+sudo wget -q -O /tmp/VERSION https://raw.githubusercontent.com/josh-bot-maker/Linux-os/main/VERSION
+echo "Nouvelle version : $(cat /tmp/VERSION)"
+echo ""
+echo "[3/5] Composants EXTÉRIEURS (dock, menu, logo, fond)..."
+sudo wget -q -O /home/knight/.jwmrc https://raw.githubusercontent.com/josh-bot-maker/Linux-os/main/.jwmrc
+sudo cp /home/knight/.jwmrc /root/.jwmrc
+sudo wget -q -O /usr/share/pixmaps/knight-logo.png https://raw.githubusercontent.com/josh-bot-maker/Linux-os/main/knight-logo.png
+sudo wget -q -O /usr/share/wallpapers/knight.png https://raw.githubusercontent.com/josh-bot-maker/Linux-os/main/knight-logo.png
+echo ""
+echo "[4/5] Composants INTÉRIEURS du système (etc, usr, scripts, configs)..."
+sudo wget -q -O /tmp/knightos-update.tar.gz https://github.com/josh-bot-maker/Linux-os/releases/download/$(cat /tmp/VERSION)/knightos-update.tar.gz
+if [ -f /tmp/knightos-update.tar.gz ]; then
+  echo "J'installe les fichiers intérieurs..."
+  sudo tar -xzf /tmp/knightos-update.tar.gz -C /
+  sudo chmod +x /usr/local/bin/knight-update 2>/dev/null
+  echo "Intérieur mis à jour OK"
+else
+  echo "Pas de paquet intérieur pour cette version, je continue"
+fi
+sudo cp /tmp/VERSION /usr/share/knightos/VERSION
+echo ""
+echo "[5/5] Je recharge le bureau..."
+jwm -restart 2>/dev/null || echo "Redémarre pour voir le nouveau bureau"
+sync
+echo ""
+echo "=== SYSTÈME + EXTÉRIEUR + INTÉRIEUR À JOUR : $(cat /usr/share/knightos/VERSION) ==="
+echo "Appuie sur Entrée pour fermer"
+read a

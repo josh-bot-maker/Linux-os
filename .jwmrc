@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<JWM>
+  <RootMenu onroot="1">
+    <Program label="Terminal">xterm</Program>
+    <Program label="Fichiers">xterm -e ranger</Program>
+    <Program label="Navigateur">firefox</Program>
+    <Separator/>
+    <Program label="Mise à jour">xterm -e knight-update</Program>
+    <Separator/>
+    <Restart label="Redémarrer"/>
+    <Exit label="Éteindre"/>
+  </RootMenu>
+  <Tray x="0" y="0" width="64" height="-1" autohide="off" layout="vertical">
+    <TrayButton label="" icon="/usr/share/pixmaps/knight-logo.png">root:1</TrayButton>
+    <TrayButton label="" icon="utilities-terminal">exec:xterm</TrayButton>
+    <TrayButton label="" icon="system-file-manager">exec:xterm -e ranger</TrayButton>
+    <TrayButton label="" icon="firefox">exec:firefox</TrayButton>
+    <TrayButton label="" icon="system-software-update">exec:xterm -e knight-update</TrayButton>
+  </Tray>
+  <Tray x="64" y="-1" height="28" autohide="off">
+    <TaskList maxwidth="600"/>
+    <Clock format="%H:%M"/>
+  </Tray>
+  <WindowStyle>
+    <Font>Sans-12</Font>
+    <Foreground>#ffffff</Foreground>
+    <Background>#0a1e3f</Background>
+    <Active><Foreground>#ffffff</Foreground><Background>#0066ff</Background></Active>
+  </WindowStyle>
+  <TrayStyle><Font>Sans-11</Font><Foreground>#ffffff</Foreground><Background>#0a1e3f</Background></TrayStyle>
+  <MenuStyle>
+    <Font>Sans-12</Font>
+    <Foreground>#ffffff</Foreground>
+    <Background>#0a1e3f</Background>
+    <Active><Foreground>#ffffff</Foreground><Background>#0066ff</Background></Active>
+  </MenuStyle>
+  <TaskListStyle>
+    <Font>Sans-11</Font>
+    <Foreground>#ffffff</Foreground>
+    <Background>#0a1e3f</Background>
+    <Active><Foreground>#ffffff</Foreground><Background>#0066ff</Background></Active>
+  </TaskListStyle>
+  <StartupCommand>feh --bg-scale /usr/share/wallpapers/knight.png</StartupCommand>
+</JWM>
