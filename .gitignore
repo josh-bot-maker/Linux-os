@@ -3,3 +3,10 @@ __pycache__/
 *.sha256
 rootfs/
 iso/
+*.qcow2
+*.log
+*.png
+init-live
+initramfs-knight
+knight.jpeg
+screen.ppm

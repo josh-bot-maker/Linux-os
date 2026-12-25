@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Installer KnightOS
+Exec=knight-installer
+Icon=drive-harddisk
+Categories=System;

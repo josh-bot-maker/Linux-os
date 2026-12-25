@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import tkinter as tk, subprocess, json, os, threading
+import tkinter as tk, subprocess, json, os, threading, urllib.request
 from tkinter import ttk
 
 BG, GOLD = "#1a1a2e", "#e8c547"
@@ -9,7 +9,7 @@ choix = {}
 
 def ecran(f):
     for w in root.winfo_children(): w.destroy()
-    f()
+    f(); root.update_idletasks()
 
 def titre(t, s=""):
     tk.Label(root, text=t, font=("Sans",24,"bold"), fg=GOLD, bg=BG).pack(pady=(40,8))
@@ -35,7 +35,22 @@ def bienvenue():
     tk.Label(root, text="Disposition du clavier :", fg="white", bg=BG).pack(pady=(30,5))
     kb = ttk.Combobox(root, values=["Français (AZERTY)","Anglais (QWERTY)"],
                       state="readonly", width=30); kb.current(0); kb.pack()
-    tk.Entry(root, width=34).pack(pady=10)
+    def appliquer_kb(e=None):
+        choix["kb"] = "fr" if kb.current()==0 else "us"
+        subprocess.Popen(["setxkbmap", choix["kb"]])
+    kb.bind("<<ComboboxSelected>>", appliquer_kb); appliquer_kb()
+    tzlabel = tk.Label(root, text="Fuseau horaire : detection...", fg="white", bg=BG)
+    tzlabel.pack(pady=(15,0))
+    def detecter_tz():
+        tz = "Africa/Douala"
+        try:
+            tz = urllib.request.urlopen("https://ipapi.co/timezone/", timeout=5).read().decode().strip() or tz
+        except Exception: pass
+        choix["tz"] = tz
+        root.after(0, lambda: tzlabel.config(text="Fuseau horaire : "+tz+" (automatique)"))
+    threading.Thread(target=detecter_tz, daemon=True).start()
+    tk.Label(root, text="Testez votre clavier ici :", fg="white", bg=BG).pack(pady=(10,0))
+    tk.Entry(root, width=34).pack(pady=5)
     bouton("Commencer →", lambda: ecran(choix_disque))
 
 def choix_disque():
@@ -55,7 +70,8 @@ def choix_disque():
             choix["disque"] = "/dev/" + var.get()
             print("Disque choisi :", choix["disque"])
             ecran(avertissement)
-    bouton("Suivant →", suite)
+    b=bouton("Suivant", suite)
+    if not liste: b.config(state="disabled")
     tk.Button(root, text="← Retour", command=lambda: ecran(bienvenue)).place(x=20, y=430)
 
 def avertissement():
@@ -93,7 +109,8 @@ def utilisateur():
             err.config(text="Les deux mots de passe sont differents."); return
         choix.update(nom=nom.get().strip(), user=u, mdp=mdp1.get())
         ecran(resume)
-    bouton("Suivant \u2192", suite)
+    b=bouton("Suivant", suite)
+    if not liste: b.config(state="disabled")
     tk.Button(root, text="\u2190 Retour", command=lambda: ecran(avertissement)).place(x=20, y=430)
 
 def resume():
@@ -111,9 +128,9 @@ def installation():
     msg = tk.Label(root, text="D\u00e9marrage...", fg="white", bg=BG)
     msg.pack()
     def travail():
-        env = dict(os.environ, SIMULATE="1", DISK=choix.get("disque","/dev/sda"))
+        env = dict(os.environ, KNIGHT_CONFIRM="1", DISK=choix.get("disque","/dev/sda"), KB=choix.get("kb","fr"), TZNAME=choix.get("tz","Africa/Douala"), KUSER=choix.get("user","knight"), KPASS=choix.get("mdp",""))
         ici = os.path.dirname(os.path.abspath(__file__))
-        proc = subprocess.Popen([os.path.join(ici,"backend.sh")],
+        proc = subprocess.Popen(["/usr/bin/doas","/usr/bin/env"]+[k+"="+env[k] for k in ("KNIGHT_CONFIRM","DISK","KB","TZNAME","KUSER","KPASS")]+[os.path.join(ici,"backend.sh")],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, env=env)
         for ligne in proc.stdout:
@@ -130,10 +147,10 @@ def installation():
     threading.Thread(target=travail, daemon=True).start()
 
 def termine():
-    titre("\u2714 KnightOS est install\u00e9 !",
+    titre("KnightOS est install\u00e9 !",
           "Retirez la cl\u00e9 USB, puis red\u00e9marrez.\n"
           f"Bonjour {choix.get('nom','')} !")
-    bouton("Red\u00e9marrer", lambda: print("REBOOT A VENIR"))
+    bouton("Red\u00e9marrer", lambda: os.system("reboot"))
 
 
 ecran(bienvenue)
