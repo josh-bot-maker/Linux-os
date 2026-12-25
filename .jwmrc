@@ -1,44 +1,63 @@
 <?xml version="1.0"?>
 <JWM>
-  <RootMenu onroot="1">
-    <Program label="Terminal">xterm</Program>
-    <Program label="Fichiers">xterm -e ranger</Program>
-    <Program label="Navigateur">firefox</Program>
+  <RootMenu onroot="3" height="28">
+    <Menu label="Accessoires" icon="applications-accessories">
+      <Program label="Terminal" icon="utilities-terminal">xterm</Program>
+      <Program label="Fichiers" icon="system-file-manager">pcmanfm</Program>
+      <Program label="Editeur" icon="text-editor">mousepad</Program>
+      <Program label="Calculatrice" icon="accessories-calculator">galculator</Program>
+      <Program label="Capture d'ecran" icon="applets-screenshooter">xfce4-screenshooter</Program>
+    </Menu>
+    <Menu label="Internet" icon="applications-internet">
+      <Program label="Firefox" icon="firefox">firefox</Program>
+      <Program label="VS Code" icon="code">knight-code</Program>
+    </Menu>
+    <Menu label="Bureautique" icon="applications-office">
+      <Program label="Writer" icon="libreoffice-writer">libreoffice --writer</Program>
+      <Program label="Calc" icon="libreoffice-calc">libreoffice --calc</Program>
+      <Program label="Impress" icon="libreoffice-impress">libreoffice --impress</Program>
+    </Menu>
+    <Menu label="Multimedia" icon="applications-multimedia">
+      <Program label="VLC" icon="vlc">vlc</Program>
+      <Program label="Visionneuse" icon="image-viewer">eog</Program>
+    </Menu>
+    <Menu label="Systeme" icon="applications-system">
+      <Program label="Mise a jour" icon="system-software-update">knight-update</Program>
+      <Program label="Moniteur systeme" icon="utilities-system-monitor">htop</Program>
+      <Program label="Gestionnaire de taches" icon="system-monitor">lxtask</Program>
+      <Separator/>
+      <Program label="Redemarrer JWM" icon="view-refresh">jwm -restart</Program>
+      <Separator/>
+      <Program label="Parametres JWM" icon="preferences-system">mousepad ~/.jwmrc</Program>
+    </Menu>
     <Separator/>
-    <Program label="Mise à jour">xterm -e knight-update</Program>
-    <Separator/>
-    <Restart label="Redémarrer"/>
-    <Exit label="Éteindre"/>
+    <Program label="Redemarrer" icon="system-reboot">sudo reboot</Program>
+    <Program label="Eteindre" icon="system-shutdown">sudo poweroff</Program>
   </RootMenu>
-  <Tray x="0" y="0" width="64" height="-1" autohide="off" layout="vertical">
-    <TrayButton label="" icon="/usr/share/pixmaps/knight-logo.png">root:1</TrayButton>
-    <TrayButton label="" icon="utilities-terminal">exec:xterm</TrayButton>
-    <TrayButton label="" icon="system-file-manager">exec:xterm -e ranger</TrayButton>
-    <TrayButton label="" icon="firefox">exec:firefox</TrayButton>
-    <TrayButton label="" icon="system-software-update">exec:xterm -e knight-update</TrayButton>
-  </Tray>
-  <Tray x="64" y="-1" height="28" autohide="off">
+  <Tray halign="left" valign="top" width="0" height="28" autohide="off">
+    <TrayButton icon="knight-logo" label="KnightOS" popup="Menu">root:3</TrayButton>
+    <Spacer width="10"/>
     <TaskList maxwidth="600"/>
+    <TrayButton icon="system-software-update" popup="Notifications / Mises a jour">exec:knight-update</TrayButton>
     <Clock format="%H:%M"/>
   </Tray>
-  <WindowStyle>
-    <Font>Sans-12</Font>
-    <Foreground>#ffffff</Foreground>
-    <Background>#0a1e3f</Background>
-    <Active><Foreground>#ffffff</Foreground><Background>#0066ff</Background></Active>
-  </WindowStyle>
-  <TrayStyle><Font>Sans-11</Font><Foreground>#ffffff</Foreground><Background>#0a1e3f</Background></TrayStyle>
-  <MenuStyle>
-    <Font>Sans-12</Font>
-    <Foreground>#ffffff</Foreground>
-    <Background>#0a1e3f</Background>
-    <Active><Foreground>#ffffff</Foreground><Background>#0066ff</Background></Active>
-  </MenuStyle>
-  <TaskListStyle>
-    <Font>Sans-11</Font>
-    <Foreground>#ffffff</Foreground>
-    <Background>#0a1e3f</Background>
-    <Active><Foreground>#ffffff</Foreground><Background>#0066ff</Background></Active>
-  </TaskListStyle>
-  <StartupCommand>feh --bg-scale /usr/share/wallpapers/knight.png</StartupCommand>
+  <Tray halign="center" valign="bottom" width="560" height="64" autohide="off">
+    <TrayButton icon="knight-logo" popup="Menu">root:3</TrayButton>
+    <TrayButton icon="firefox" popup="Firefox">exec:firefox</TrayButton>
+    <TrayButton icon="system-file-manager" popup="Fichiers">exec:pcmanfm</TrayButton>
+    <TrayButton icon="utilities-terminal" popup="Terminal">exec:xterm</TrayButton>
+    <TrayButton icon="text-editor" popup="Editeur">exec:mousepad</TrayButton>
+    <TrayButton icon="vlc" popup="VLC">exec:vlc</TrayButton>
+    <TrayButton icon="libreoffice-writer" popup="LibreOffice Writer">exec:libreoffice --writer</TrayButton>
+    <TrayButton icon="code" popup="VS Code">exec:knight-code</TrayButton>
+    <TrayButton icon="system-software-update" popup="Mise a jour">exec:knight-update</TrayButton>
+  </Tray>
+  <WindowStyle><Font>Sans-12</Font><Active><Background>#0a1e3f</Background><Foreground>white</Foreground></Active></WindowStyle>
+  <TrayStyle><Font>Sans-12:bold</Font><Background>#16294d</Background><Foreground>white</Foreground></TrayStyle>
+  <IconPath>/usr/share/pixmaps</IconPath>
+  <IconPath>/usr/share/icons/Papirus/48x48/apps</IconPath>
+  <IconPath>/usr/share/icons/Papirus/64x64/apps</IconPath>
+  <IconPath>/usr/share/icons/hicolor/48x48/apps</IconPath>
+  <IconPath>/usr/share/icons/hicolor/64x64/apps</IconPath>
+  <StartupCommand>feh --bg-fill /usr/share/wallpapers/knight.jpeg</StartupCommand>
 </JWM>

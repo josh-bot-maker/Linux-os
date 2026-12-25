@@ -1,12 +1,12 @@
 #!/bin/bash
 set -e
 cd "$(dirname "$0")"
-VERSION=2.7
+VERSION=2.8
 echo "== KnightOS $VERSION =="
 sudo cp rootfs/boot/vmlinuz-lts iso/boot/vmlinuz
-sudo cp rootfs/boot/initramfs-lts iso/boot/initramfs
-sudo mksquashfs rootfs iso/boot/rootfs.squashfs -noappend -comp xz
-sudo grub-mkrescue -o KnightOS-$VERSION.iso iso -- -volid "KNIGHTOS27"
+sudo cp initramfs-knight iso/boot/initramfs
+sudo mksquashfs rootfs iso/boot/rootfs.squashfs -noappend -comp zstd -Xcompression-level 15
+sudo grub-mkrescue -o KnightOS-$VERSION.iso iso -- -volid "KNIGHTOS28"
 sha256sum KnightOS-$VERSION.iso > KnightOS-$VERSION.iso.sha256
 echo "$VERSION" > VERSION
 ls -lh KnightOS-$VERSION.iso
