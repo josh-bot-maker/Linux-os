@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+import tkinter as tk, subprocess, sys, re
+mode = sys.argv[1] if len(sys.argv)>1 else 'volume'
+
+if mode=='battery':
+    import glob
+    txt='Aucune batterie detectee'
+    for b in sorted(glob.glob('/sys/class/power_supply/BAT*')):
+        cap=open(b+'/capacity').read().strip()
+        st=open(b+'/status').read().strip()
+        st={'Charging':'En charge','Discharging':'Sur batterie','Full':'Pleine','Not charging':'Branchee'}.get(st,st)
+        txt=f'Batterie : {cap}%\n{st}'
+    root=tk.Tk(); root.title('Batterie'); root.configure(bg='#16294d'); root.attributes('-topmost',True)
+    w,h=240,80; root.geometry(f'{w}x{h}+{root.winfo_screenwidth()-w-10}+34')
+    tk.Label(root,text='🔋 '+txt,bg='#16294d',fg='white',font=('Sans',12,'bold')).pack(expand=True)
+    root.bind('<FocusOut>',lambda e: root.destroy()); root.after(5000,root.destroy); root.mainloop(); sys.exit()
+
+def get():
+    try:
+        if mode=='volume':
+            out=subprocess.check_output(['pactl','get-sink-volume','@DEFAULT_SINK@'],text=True)
+            return int(re.search(r'(\d+)%',out).group(1))
+        out=subprocess.check_output(['brightnessctl','-m'],text=True)
+        return int(out.split(',')[3].rstrip('%'))
+    except Exception:
+        return 50
+def setv(v):
+    v=int(float(v))
+    if mode=='volume':
+        subprocess.run(['pactl','set-sink-mute','@DEFAULT_SINK@','0'])
+        subprocess.run(['pactl','set-sink-volume','@DEFAULT_SINK@',f'{v}%'])
+    else:
+        subprocess.run(['brightnessctl','set',f'{max(v,5)}%'])
+root=tk.Tk(); root.title('Volume' if mode=='volume' else 'Luminosite')
+root.configure(bg='#16294d'); root.attributes('-topmost',True)
+w,h=280,70; x=root.winfo_screenwidth()-w-10
+root.geometry(f'{w}x{h}+{x}+34')
+tk.Label(root,text='🔊 Volume' if mode=='volume' else '☀ Luminosite',bg='#16294d',fg='white',font=('Sans',11,'bold')).pack(pady=(6,0))
+s=tk.Scale(root,from_=0,to=100,orient='horizontal',length=250,bg='#16294d',fg='white',troughcolor='#0a1e3f',highlightthickness=0,command=setv)
+s.set(get()); s.pack()
+root.bind('<FocusOut>',lambda e: root.destroy())
+root.bind('<Escape>',lambda e: root.destroy())
+root.after(6000,root.destroy)
+root.mainloop()

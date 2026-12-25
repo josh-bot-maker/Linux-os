@@ -48,6 +48,9 @@ grub-install --target=i386-pc --boot-directory=/mnt/knight/boot --no-floppy "$DI
 appliquer /mnt/knight; compte
 rm -f /mnt/knight/home/*/Desktop/knight-installer.desktop /mnt/knight/usr/share/applications/knight-installer.desktop /mnt/knight/usr/share/applications/knight-install.desktop
 rm -rf /mnt/knight/usr/share/knight-installer /mnt/knight/usr/local/bin/knight-installer
+rm -f /mnt/knight/etc/lightdm/lightdm.conf.d/50-knight-autologin.conf
+printf '[greeter]\nbackground=/usr/share/wallpapers/knight.jpeg\ntheme-name=Adwaita-dark\nicon-theme-name=Papirus\nfont-name=Sans 11\n' > /mnt/knight/etc/lightdm/lightdm-gtk-greeter.conf
+grep -q "^$KUSER:[!*]:" /mnt/knight/etc/shadow && echo "$KUSER:knight" | chroot /mnt/knight chpasswd
 [ -n "$KPASS" ] && printf 'permit persist :wheel\n' > /mnt/knight/etc/doas.conf
 echo "ETAPE 4/4 Finalisation"
 sync; umount /mnt/knight
