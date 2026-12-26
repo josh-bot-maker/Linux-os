@@ -38,7 +38,7 @@
     <TrayButton icon="knight-logo" label="KnightOS" popup="Menu">root:3</TrayButton>
     <Spacer width="10"/>
     <TaskList maxwidth="600"/>
-    <TrayButton icon="system-software-update" popup="Notifications / Mises a jour">exec:knight-update</TrayButton>
+<TrayButton icon="system-software-update" popup="Notifications / Mises a jour">exec:knight-update</TrayButton>
     <TrayButton icon="notification-display-brightness-high" label="">exec:knight-controls brightness</TrayButton>
 <TrayButton icon="audio-volume-high-panel" label="">exec:knight-controls volume</TrayButton>
 <TrayButton icon="battery-good" label="">exec:knight-controls battery</TrayButton>
@@ -49,12 +49,12 @@
     <TrayButton icon="knight-logo" popup="Menu">root:3</TrayButton>
     <TrayButton icon="firefox" popup="Firefox">exec:firefox</TrayButton>
     <TrayButton icon="system-file-manager" popup="Fichiers">exec:pcmanfm</TrayButton>
+<TrayButton icon="utilities-terminal" label="">exec:xterm -e ranger</TrayButton>
     <TrayButton icon="utilities-terminal" popup="Terminal">exec:xterm</TrayButton>
     <TrayButton icon="text-editor" popup="Editeur">exec:mousepad</TrayButton>
     <TrayButton icon="vlc" popup="VLC">exec:vlc</TrayButton>
     <TrayButton icon="libreoffice-writer" popup="LibreOffice Writer">exec:libreoffice --writer</TrayButton>
     <TrayButton icon="code" popup="VS Code">exec:knight-code</TrayButton>
-    <TrayButton icon="system-software-update" popup="Mise a jour">exec:knight-update</TrayButton>
   </Tray>
   <WindowStyle><Font>Sans-12</Font><Active><Background>#0a1e3f</Background><Foreground>white</Foreground></Active></WindowStyle>
   <TrayStyle><Font>Sans-12:bold</Font><Background>#16294d</Background><Foreground>white</Foreground></TrayStyle>
@@ -63,9 +63,10 @@
   <IconPath>/usr/share/icons/Papirus/64x64/apps</IconPath>
   <IconPath>/usr/share/icons/hicolor/48x48/apps</IconPath>
   <IconPath>/usr/share/icons/hicolor/64x64/apps</IconPath>
-  <StartupCommand>feh --bg-fill /usr/share/wallpapers/knight.jpeg</StartupCommand>
+  <StartupCommand>pcmanfm --desktop</StartupCommand>
 <IconPath>/usr/share/icons/Papirus/22x22/panel</IconPath>
 <IconPath>/usr/share/icons/Papirus/22x22/status</IconPath>
 <IconPath>/usr/share/icons/Papirus/48x48/status</IconPath>
 <StartupCommand>xfce4-power-manager</StartupCommand>
+<StartupCommand>nm-applet</StartupCommand>
 </JWM>
