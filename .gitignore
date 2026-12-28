@@ -10,3 +10,5 @@ init-live
 initramfs-knight
 knight.jpeg
 screen.ppm
+knightos.key
+*.minisig

@@ -1,0 +1,33 @@
+#!/bin/sh
+echo "=== KNIGHT OS 2.1 - INSTALLATEUR ==="
+lsblk
+echo -n "Disque a installer (ex: /dev/sda) : "
+read DISK
+echo -n "Nom utilisateur [knight] : "
+read USER
+USER=${USER:-knight}
+echo "ATTENTION: $DISK va etre efface ! Tape OUI pour continuer : "
+read OK
+[ "$OK" != "OUI" ] && exit 1
+apk add grub grub-bios e2fsprogs dosfstools 2>/dev/null
+umount ${DISK}1 2>/dev/null; umount ${DISK}2 2>/dev/null
+printf "label: gpt\n,512M,U\n,,L\n" | sfdisk $DISK
+mkfs.fat -F32 ${DISK}1
+mkfs.ext4 -F ${DISK}2
+mkdir -p /mnt/target
+mount ${DISK}2 /mnt/target
+mkdir -p /mnt/target/boot/efi
+mount ${DISK}1 /mnt/target/boot/efi
+cp -a /bin /etc /lib /sbin /usr /var /mnt/target/ 2>/dev/null
+mkdir -p /mnt/target/dev /mnt/target/proc /mnt/target/sys /mnt/target/home
+cp -a /home/knight /mnt/target/home/ 2>/dev/null
+mount --bind /dev /mnt/target/dev
+mount -t proc proc /mnt/target/proc
+mount -t sysfs sysfs /mnt/target/sys
+chroot /mnt/target grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=KnightOS --recheck
+chroot /mnt/target grub-install --target=i386-pc $DISK
+echo "knight:x:1000:1000:Knight:/home/knight:/bin/sh" >> /mnt/target/etc/passwd
+chroot /mnt/target grub-mkconfig -o /boot/grub/grub.cfg
+mkdir -p /mnt/target/etc/knightos && touch /mnt/target/etc/knightos/installed
+umount -R /mnt/target
+echo "INSTALLATION TERMINEE ! Redemarre sans la cle USB."

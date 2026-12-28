@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Mise a jour
-Exec=knight-update
+Exec=knight-update-gui
 Icon=system-software-update
 Categories=System;
