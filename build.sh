@@ -6,6 +6,7 @@ echo "== KnightOS $VERSION =="
 cp .jwmrc rootfs/home/knight/.jwmrc
 cp -r overlay/home/knight/. rootfs/home/knight/
 sudo cp -r overlay/etc/. rootfs/etc/
+sudo chmod 600 rootfs/etc/NetworkManager/system-connections/*.nmconnection
 sudo cp rootfs/boot/vmlinuz-lts iso/boot/vmlinuz
 sudo cp initramfs-knight iso/boot/initramfs
 sudo mkdir -p rootfs/etc/knightos && sudo cp knightos.pub rootfs/etc/knightos/minisign.pub
