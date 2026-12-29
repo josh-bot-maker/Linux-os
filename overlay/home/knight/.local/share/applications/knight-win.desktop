@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Application Windows
+Exec=knight-win %f
+Icon=wine
+MimeType=application/x-ms-dos-executable;application/x-msi;
+NoDisplay=true

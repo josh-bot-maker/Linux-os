@@ -1,0 +1,3 @@
+[Default Applications]
+application/x-ms-dos-executable=knight-win.desktop
+application/x-msi=knight-win.desktop

@@ -31,9 +31,10 @@
       <Program label="Parametres JWM" icon="preferences-system">mousepad ~/.jwmrc</Program>
     </Menu>
     <Separator/>
+<Dynamic>knight-win-menu</Dynamic>
     <Program label="Redemarrer" icon="system-reboot">sudo reboot</Program>
     <Program label="Eteindre" icon="system-shutdown">sudo poweroff</Program>
-  </RootMenu>
+</RootMenu>
   <Tray halign="left" valign="top" width="0" height="28" autohide="off">
     <TrayButton icon="knight-logo" label="KnightOS" popup="Menu">root:3</TrayButton>
     <Spacer width="10"/>

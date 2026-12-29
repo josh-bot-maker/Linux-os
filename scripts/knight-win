@@ -1,0 +1,6 @@
+#!/bin/sh
+export WINEPREFIX="$HOME/.knightos-wine"
+export WINEDLLOVERRIDES="mscoree,mshtml="
+export WINEDEBUG=-all
+[ -d "$WINEPREFIX/drive_c" ] || wineboot --init >/dev/null 2>&1
+exec wine "$@"
