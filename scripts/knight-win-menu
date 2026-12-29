@@ -1,6 +1,6 @@
 #!/bin/sh
 entries=$(
-find "$HOME/.knightos-wine/drive_c/Program Files" "$HOME/.knightos-wine/drive_c/Program Files (x86)" -maxdepth 3 -iname '*.exe' 2>/dev/null | while read -r f; do
+find "$HOME/.knightos-wine/drive_c/Program Files" "$HOME/.knightos-wine/drive_c/Program Files (x86)" "$HOME"/.knightos-wine/drive_c/users/*/AppData/Local/Programs -maxdepth 3 -iname '*.exe' 2>/dev/null | while read -r f; do
   base=$(basename "$f")
   case "$base" in [Uu]nins*|*[Ss]etup*|*[Uu]pdate*|*[Ii]nstall*) continue;; esac
   name=${base%.exe}; name=${name%.EXE}
@@ -8,4 +8,5 @@ find "$HOME/.knightos-wine/drive_c/Program Files" "$HOME/.knightos-wine/drive_c/
   printf '<Program label="%s" icon="wine">knight-win "%s"</Program>\n' "$name" "$esc"
 done
 )
-[ -n "$entries" ] && printf '<Menu label="Windows" icon="wine">\n%s\n</Menu>\n' "$entries"
+[ -z "$entries" ] && entries="<Program label=\"Aucun programme\" icon=\"wine\">true</Program>"
+printf '<Menu label="Windows" icon="wine">\n%s\n</Menu>\n' "$entries"
