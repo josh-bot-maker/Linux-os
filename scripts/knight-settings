@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+import gi, subprocess, os, glob, threading
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
+
+def run(cmd):
+    try: return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=15).stdout.strip()
+    except Exception: return ''
+
+CSS = b"""
+window { background: #202020; color: #ffffff; font-family: 'Segoe UI', sans-serif; }
+.sidebar { background: #2b2b2b; }
+.navbtn { background: transparent; color: #ffffff; border: none; border-radius: 6px; padding: 10px 14px; font-size: 14px; }
+.navbtn:hover { background: #3a3a3a; }
+.navbtn.active { background: #3d3d3d; }
+.card { background: #2b2b2b; border: 1px solid #3a3a3a; border-radius: 8px; padding: 16px; }
+.title { font-size: 26px; font-weight: bold; }
+.subtitle { color: #a0a0a0; font-size: 13px; }
+.accent { background: #4cc2ff; color: #000000; border-radius: 6px; padding: 6px 16px; font-weight: bold; }
+button { background: #3a3a3a; color: #ffffff; border: 1px solid #4a4a4a; border-radius: 6px; padding: 6px 14px; }
+entry { background: #2b2b2b; color: #ffffff; border: 1px solid #4a4a4a; border-radius: 6px; padding: 6px; }
+combobox button { padding: 6px 10px; }
+scale trough { background: #4a4a4a; border-radius: 4px; }
+scale highlight { background: #4cc2ff; border-radius: 4px; }
+"""
+
+def card(title, subtitle=None):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    box.get_style_context().add_class('card')
+    t = Gtk.Label(label=title, xalign=0); box.pack_start(t, False, False, 0)
+    if subtitle:
+        s = Gtk.Label(label=subtitle, xalign=0); s.get_style_context().add_class('subtitle')
+        box.pack_start(s, False, False, 0)
+    return box
+
+def page(title):
+    outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    outer.set_border_width(28)
+    t = Gtk.Label(label=title, xalign=0); t.get_style_context().add_class('title')
+    outer.pack_start(t, False, False, 0)
+    scroll = Gtk.ScrolledWindow(); scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroll.add(outer)
+    return scroll, outer
+
+def page_systeme():
+    scroll, box = page('Système')
+    cpu = run("grep -m1 'model name' /proc/cpuinfo | cut -d: -f2").strip()
+    mem = run("free -h | awk '/Mem:/{print $2}'")
+    disk = run("df -h / | awk 'NR==2{print $4\" libres sur \"$2}'")
+    infos = [('Appareil', run('hostname')), ('Processeur', cpu or 'Inconnu'),
+             ('Mémoire RAM', mem), ('Stockage', disk),
+             ('Système', 'KnightOS (Alpine Linux ' + run('cat /etc/alpine-release') + ')'),
+             ('Noyau', run('uname -r'))]
+    c = card('Informations sur l\'appareil')
+    for k, v in infos:
+        r = Gtk.Box(spacing=10)
+        a = Gtk.Label(label=k, xalign=0); a.set_size_request(160, -1)
+        a.get_style_context().add_class('subtitle')
+        r.pack_start(a, False, False, 0)
+        r.pack_start(Gtk.Label(label=v, xalign=0), False, False, 0)
+        c.pack_start(r, False, False, 2)
+    box.pack_start(c, False, False, 0)
+    c = card('Écran', 'Résolution et luminosité')
+    out = run("xrandr | awk '/ connected/{print $1; exit}'")
+    modes, current = [], ''
+    for line in run('xrandr').splitlines():
+        p = line.split()
+        if p and 'x' in p[0] and p[0][0].isdigit():
+            if p[0] not in modes: modes.append(p[0])
+            if '*' in line: current = p[0]
+    combo = Gtk.ComboBoxText()
+    for m in modes: combo.append_text(m)
+    if current in modes: combo.set_active(modes.index(current))
+    combo.connect('changed', lambda w: run(f"xrandr --output {out} --mode {w.get_active_text()}"))
+    r = Gtk.Box(spacing=10); r.pack_start(Gtk.Label(label='Résolution', xalign=0), True, True, 0)
+    r.pack_start(combo, False, False, 0); c.pack_start(r, False, False, 4)
+    bri = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 5, 100, 1)
+    bri.set_value(float(run('brightnessctl -m | cut -d, -f4 | tr -d %') or 100))
+    bri.connect('value-changed', lambda w: run(f"brightnessctl set {int(w.get_value())}%"))
+    r = Gtk.Box(spacing=10); r.pack_start(Gtk.Label(label='Luminosité', xalign=0), False, False, 0)
+    r.pack_start(bri, True, True, 0); c.pack_start(r, False, False, 4)
+    box.pack_start(c, False, False, 0)
+    c = card('Son', 'Volume de sortie')
+    vol = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+    vol.set_value(float(run("pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -1 | tr -d %") or 50))
+    vol.connect('value-changed', lambda w: run(f"pactl set-sink-volume @DEFAULT_SINK@ {int(w.get_value())}%"))
+    c.pack_start(vol, False, False, 4)
+    box.pack_start(c, False, False, 0)
+    return scroll
+
+def page_perso():
+    scroll, box = page('Personnalisation')
+    c = card('Arrière-plan', 'Clique sur une image pour l\'appliquer')
+    flow = Gtk.FlowBox(); flow.set_max_children_per_line(4); flow.set_selection_mode(Gtk.SelectionMode.NONE)
+    files = sorted(glob.glob('/usr/share/backgrounds/*.*') + glob.glob('/usr/share/backgrounds/xfce/*.*'))
+    for f in files:
+        if not f.lower().endswith(('.jpg', '.png')): continue
+        try:
+            pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(f, 150, 90, False)
+        except Exception: continue
+        b = Gtk.Button(); b.add(Gtk.Image.new_from_pixbuf(pix))
+        b.connect('clicked', lambda w, p=f: run(f"feh --bg-fill '{p}'"))
+        flow.add(b)
+    c.pack_start(flow, False, False, 4)
+    box.pack_start(c, False, False, 0)
+    c = card('Clavier', 'Disposition des touches')
+    combo = Gtk.ComboBoxText()
+    for name, code in [('Français (AZERTY)', 'fr'), ('Anglais (QWERTY)', 'us')]:
+        combo.append(code, name)
+    combo.set_active(0)
+    combo.connect('changed', lambda w: run(f"setxkbmap {w.get_active_id()}"))
+    c.pack_start(combo, False, False, 4)
+    box.pack_start(c, False, False, 0)
+    return scroll
+
+def page_reseau():
+    scroll, box = page('Réseau et Internet')
+    eth = run("nmcli -t -f TYPE,STATE,CONNECTION device | grep '^ethernet' | head -1")
+    c = card('Ethernet', eth.replace(':', '  ·  ') if eth else 'Aucun câble détecté')
+    box.pack_start(c, False, False, 0)
+    c = card('Wi-Fi', 'Réseaux disponibles')
+    lst = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    status = Gtk.Label(label='', xalign=0); status.get_style_context().add_class('subtitle')
+    def refresh():
+        for ch in lst.get_children(): lst.remove(ch)
+        seen = set()
+        for line in run("nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list").splitlines():
+            p = line.split(':')
+            if len(p) < 4 or not p[1] or p[1] in seen: continue
+            seen.add(p[1])
+            r = Gtk.Box(spacing=10)
+            lbl = ('● ' if p[0] == '*' else '') + p[1] + f"   ({p[2]}%)"
+            r.pack_start(Gtk.Label(label=lbl, xalign=0), True, True, 0)
+            b = Gtk.Button(label='Connecté' if p[0] == '*' else 'Se connecter')
+            b.connect('clicked', lambda w, s=p[1], sec=p[3]: connect(s, sec))
+            r.pack_start(b, False, False, 0); lst.pack_start(r, False, False, 0)
+        lst.show_all()
+    def connect(ssid, sec):
+        if not sec or sec == '--':
+            status.set_text('Connexion à ' + ssid + '...')
+            threading.Thread(target=lambda: (run(f"nmcli device wifi connect '{ssid}'"),
+                GLib.idle_add(refresh)), daemon=True).start()
+            return
+        dlg = Gtk.Dialog(title='Mot de passe Wi-Fi', flags=0)
+        dlg.add_buttons('Annuler', Gtk.ResponseType.CANCEL, 'Se connecter', Gtk.ResponseType.OK)
+        e = Gtk.Entry(); e.set_visibility(False); e.set_placeholder_text('Mot de passe de ' + ssid)
+        dlg.get_content_area().pack_start(e, False, False, 10); dlg.show_all()
+        if dlg.run() == Gtk.ResponseType.OK:
+            pw = e.get_text(); status.set_text('Connexion à ' + ssid + '...')
+            threading.Thread(target=lambda: (run(f"nmcli device wifi connect '{ssid}' password '{pw}'"),
+                GLib.idle_add(refresh)), daemon=True).start()
+        dlg.destroy()
+    btn = Gtk.Button(label='Actualiser'); btn.get_style_context().add_class('accent')
+    btn.connect('clicked', lambda w: (run('nmcli device wifi rescan'), refresh()))
+    c.pack_start(lst, False, False, 4); c.pack_start(btn, False, False, 4); c.pack_start(status, False, False, 0)
+    box.pack_start(c, False, False, 0)
+    refresh()
+    return scroll
+
+def page_comptes():
+    scroll, box = page('Comptes')
+    user = os.environ.get('USER', run('whoami'))
+    c = card(user, 'Compte local · Administrateur')
+    for k, v in [('Nom d\'utilisateur', user), ('Dossier personnel', os.path.expanduser('~')),
+                 ('Shell', os.environ.get('SHELL', '/bin/sh')), ('ID utilisateur', str(os.getuid()))]:
+        r = Gtk.Box(spacing=10)
+        a = Gtk.Label(label=k, xalign=0); a.set_size_request(180, -1)
+        a.get_style_context().add_class('subtitle')
+        r.pack_start(a, False, False, 0); r.pack_start(Gtk.Label(label=v, xalign=0), False, False, 0)
+        c.pack_start(r, False, False, 2)
+    box.pack_start(c, False, False, 0)
+    c = card('Autres utilisateurs')
+    for line in run("awk -F: '$3>=1000 && $3<65000 {print $1}' /etc/passwd").splitlines():
+        c.pack_start(Gtk.Label(label='👤  ' + line, xalign=0), False, False, 2)
+    box.pack_start(c, False, False, 0)
+    return scroll
+
+class Settings(Gtk.Window):
+    def __init__(self):
+        super().__init__(title='Paramètres')
+        self.set_default_size(980, 640)
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        root = Gtk.Box()
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        side.get_style_context().add_class('sidebar'); side.set_size_request(240, -1)
+        side.set_border_width(12)
+        head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        head.set_border_width(8)
+        u = Gtk.Label(label=os.environ.get('USER', 'knight'), xalign=0)
+        u.get_style_context().add_class('title')
+        h = Gtk.Label(label=run('hostname'), xalign=0); h.get_style_context().add_class('subtitle')
+        head.pack_start(u, False, False, 0); head.pack_start(h, False, False, 0)
+        side.pack_start(head, False, False, 10)
+        self.stack = Gtk.Stack(); self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        pages = [('🖥  Système', 'systeme', page_systeme),
+                 ('🎨  Personnalisation', 'perso', page_perso),
+                 ('🌐  Réseau et Internet', 'reseau', page_reseau),
+                 ('👤  Comptes', 'comptes', page_comptes)]
+        self.btns = []
+        for label, name, fn in pages:
+            self.stack.add_named(fn(), name)
+            b = Gtk.Button(label=label); b.set_alignment(0, 0.5)
+            b.get_style_context().add_class('navbtn')
+            b.connect('clicked', self.nav, name)
+            side.pack_start(b, False, False, 0); self.btns.append((b, name))
+        self.btns[0][0].get_style_context().add_class('active')
+        root.pack_start(side, False, False, 0)
+        root.pack_start(self.stack, True, True, 0)
+        self.add(root)
+    def nav(self, btn, name):
+        self.stack.set_visible_child_name(name)
+        for b, n in self.btns:
+            ctx = b.get_style_context()
+            ctx.add_class('active') if n == name else ctx.remove_class('active')
+
+win = Settings()
+win.connect('destroy', Gtk.main_quit)
+win.show_all()
+Gtk.main()

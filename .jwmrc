@@ -11,6 +11,7 @@
     <Menu label="Internet" icon="applications-internet">
       <Program label="Firefox" icon="firefox">firefox</Program>
       <Program label="VS Code" icon="code">knight-code</Program>
+        <Program label="Parametres" icon="preferences-system">knight-settings</Program>
     </Menu>
     <Menu label="Bureautique" icon="applications-office">
       <Program label="Writer" icon="libreoffice-writer">libreoffice --writer</Program>
@@ -31,7 +32,9 @@
       <Program label="Parametres JWM" icon="preferences-system">mousepad ~/.jwmrc</Program>
     </Menu>
     <Separator/>
-<Dynamic>knight-win-menu</Dynamic>
+<Menu label="Windows" icon="folder">
+            <Include>exec:/usr/local/bin/knight-jwm-wine-menu</Include>
+        </Menu>
     <Program label="Redemarrer" icon="system-reboot">sudo reboot</Program>
     <Program label="Eteindre" icon="system-shutdown">sudo poweroff</Program>
 </RootMenu>
