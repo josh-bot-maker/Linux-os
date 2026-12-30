@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Programme Windows
+Comment=Lancer avec Wine
+Exec=knight-win %f
+Icon=wine
+Terminal=false
+MimeType=application/x-ms-dos-executable;
+Categories=Utility;
