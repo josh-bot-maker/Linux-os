@@ -8,5 +8,4 @@ find "$HOME/.knightos-wine/drive_c/Program Files" "$HOME/.knightos-wine/drive_c/
   printf '<Program label="%s" icon="wine">knight-win "%s"</Program>\n' "$name" "$esc"
 done
 )
-[ -z "$entries" ] && entries="<Program label=\"Aucun programme\" icon=\"wine\">true</Program>"
-printf '<Menu label="Windows" icon="wine">\n%s\n</Menu>\n' "$entries"
+printf '<Menu label="Windows" icon="wine">\n<Program label="Bloc-notes" icon="wine">knight-win notepad</Program>\n<Program label="Demineur" icon="wine">knight-win winemine</Program>\n<Program label="Configuration Wine" icon="wine">knight-win winecfg</Program>\n%s\n</Menu>\n' "$entries"
