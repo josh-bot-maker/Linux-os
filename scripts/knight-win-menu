@@ -1,6 +1,7 @@
 #!/bin/sh
+[ -d "$HOME/.knightos-wine" ] || HOME=/home/knight
 entries=$(
-find "$HOME/.knightos-wine/drive_c/Program Files" "$HOME/.knightos-wine/drive_c/Program Files (x86)" "$HOME"/.knightos-wine/drive_c/users/*/AppData/Local/Programs -maxdepth 3 -iname '*.exe' 2>/dev/null | while read -r f; do
+find "$HOME/.knightos-wine/drive_c/Program Files" "$HOME/.knightos-wine/drive_c/Program Files (x86)" "$HOME"/.knightos-wine/drive_c/users/*/AppData/Local/Programs -maxdepth 3 -iname '*.exe' ! -iname 'wordpad.exe' ! -iname 'wmplayer.exe' ! -iname 'iexplore.exe' 2>/dev/null | while read -r f; do
   base=$(basename "$f")
   case "$base" in [Uu]nins*|*[Ss]etup*|*[Uu]pdate*|*[Ii]nstall*) continue;; esac
   name=${base%.exe}; name=${name%.EXE}
@@ -8,4 +9,4 @@ find "$HOME/.knightos-wine/drive_c/Program Files" "$HOME/.knightos-wine/drive_c/
   printf '<Program label="%s" icon="wine">knight-win "%s"</Program>\n' "$name" "$esc"
 done
 )
-printf '<Menu label="Windows" icon="wine">\n<Program label="Bloc-notes" icon="wine">knight-win notepad</Program>\n<Program label="Demineur" icon="wine">knight-win winemine</Program>\n<Program label="Configuration Wine" icon="wine">knight-win winecfg</Program>\n%s\n</Menu>\n' "$entries"
+printf '<JWM>\n<Menu label="Windows" icon="wine">\n<Program label="Bloc-notes" icon="wine">knight-win notepad</Program>\n<Program label="Demineur" icon="wine">knight-win winemine</Program>\n<Program label="Configuration Wine" icon="wine">knight-win winecfg</Program>\n%s\n</Menu>\n</JWM>\n' "$entries"

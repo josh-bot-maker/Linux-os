@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <JWM>
   <RootMenu onroot="3" height="28">
+<Include>exec:/usr/local/bin/knight-win-menu</Include>
     <Menu label="Accessoires" icon="applications-accessories">
       <Program label="Terminal" icon="utilities-terminal">xterm</Program>
       <Program label="Fichiers" icon="system-file-manager">pcmanfm</Program>
@@ -32,9 +33,6 @@
       <Program label="Parametres JWM" icon="preferences-system">mousepad ~/.jwmrc</Program>
     </Menu>
     <Separator/>
-<Menu label="Windows" icon="folder">
-            <Include>exec:/usr/local/bin/knight-jwm-wine-menu</Include>
-        </Menu>
     <Program label="Redemarrer" icon="system-reboot">sudo reboot</Program>
     <Program label="Eteindre" icon="system-shutdown">sudo poweroff</Program>
 </RootMenu>
