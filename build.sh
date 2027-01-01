@@ -3,6 +3,10 @@ set -e
 cd "$(dirname "$0")"
 VERSION=3.2.0
 echo "== KnightOS $VERSION =="
+# Mono/Gecko absents du git (trop lourds) : telecharger si manquants
+mkdir -p overlay/usr/share/wine/mono overlay/usr/share/wine/gecko
+[ -f overlay/usr/share/wine/mono/wine-mono-8.1.0-x86.msi ] || wget -q -O overlay/usr/share/wine/mono/wine-mono-8.1.0-x86.msi https://dl.winehq.org/wine/wine-mono/8.1.0/wine-mono-8.1.0-x86.msi
+[ -f overlay/usr/share/wine/gecko/wine_gecko-2.47.4-x86_64.msi ] || wget -q -O overlay/usr/share/wine/gecko/wine_gecko-2.47.4-x86_64.msi https://dl.winehq.org/wine/wine-gecko/2.47.4/wine-gecko-2.47.4-x86_64.msi
 cp -r overlay/home/knight/. rootfs/home/knight/
 sudo cp -r overlay/etc/. rootfs/etc/
 sudo cp -r overlay/usr/. rootfs/usr/
