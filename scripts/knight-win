@@ -1,4 +1,5 @@
 #!/bin/sh
+[ -d "$HOME/.knightos-wine" ] || HOME=/home/knight
 export WINEPREFIX="$HOME/.knightos-wine"
 export WINEDLLOVERRIDES="mscoree,mshtml="
 export WINEDEBUG=-all

@@ -10,7 +10,7 @@ sudo chmod 600 rootfs/etc/NetworkManager/system-connections/*.nmconnection
 sudo cp rootfs/boot/vmlinuz-lts iso/boot/vmlinuz
 sudo cp initramfs-knight iso/boot/initramfs
 sudo mkdir -p rootfs/etc/knightos && sudo cp knightos.pub rootfs/etc/knightos/minisign.pub
-sudo cp scripts/knight-update scripts/knight-install scripts/knight-update-gui scripts/knight-win scripts/knight-win-menu scripts/knight-jwm-wine-menu scripts/knight-settings rootfs/usr/local/bin/ && sudo chmod +x rootfs/usr/local/bin/knight-*
+sudo cp scripts/knight-update scripts/knight-install scripts/knight-update-gui scripts/knight-win scripts/knight-win-menu rootfs/usr/local/bin/ && sudo chmod +x rootfs/usr/local/bin/knight-*
 sudo mkdir -p rootfs/usr/share/knightos && sudo cp VERSION rootfs/usr/share/knightos/VERSION
 if [ ! -d rootfs/home/knight/.knightos-wine/drive_c ]; then
   echo "== Creation prefixe Wine =="
