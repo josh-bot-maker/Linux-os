@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 cd "$(dirname "$0")"
-VERSION=3.2.0
+VERSION=3.2.1
 echo "== KnightOS $VERSION =="
 # Mono/Gecko absents du git (trop lourds) : telecharger si manquants
 mkdir -p overlay/usr/share/wine/mono overlay/usr/share/wine/gecko
